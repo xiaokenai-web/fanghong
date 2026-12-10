@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>二维码生成器</title>
-    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <style>
         * { box-sizing: border-box; }
         body { background: #f4f6f9; font-family: -apple-system, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
@@ -15,29 +14,42 @@
         button { width: 100%; padding: 12px; background: #1a73e8; color: #fff; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
         button:hover { background: #1557b0; }
         #qrcode { margin-top: 20px; display: flex; justify-content: center; }
+        #qrcode img { border: 1px solid #eee; border-radius: 8px; }
     </style>
 </head>
 <body>
+
     <div class="container">
         <h2>生成防红二维码</h2>
         <input type="text" id="targetUrl" placeholder="请输入落地页链接 (如 https://...)">
         <button onclick="generateQR()">生成二维码</button>
         <div id="qrcode"></div>
     </div>
+
     <script>
+        // 你的 GitHub 跳板地址
         var BASE_URL = "https://xiaoenai-web.github.io/fanghong/jump.html";
+
         function generateQR() {
             var urlInput = document.getElementById('targetUrl').value.trim();
+            
             if (!urlInput) { alert("请输入落地页链接！"); return; }
             if (!/^https?:\/\//i.test(urlInput)) { alert("链接必须以 http:// 或 https:// 开头"); return; }
+            
+            // 清空之前的二维码
             document.getElementById('qrcode').innerHTML = "";
+            
+            // 拼接最终的跳转链接
             var finalLink = BASE_URL + "?url=" + encodeURIComponent(urlInput);
-            new QRCode(document.getElementById("qrcode"), {
-                text: finalLink, width: 200, height: 200,
-                colorDark : "#000000", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.H
-            });
+            
+            // 使用纯前端 API 生成二维码图片
+            var qrImageUrl = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(finalLink);
+            
+            var img = document.createElement("img");
+            img.src = qrImageUrl;
+            img.alt = "二维码";
+            document.getElementById('qrcode').appendChild(img);
         }
     </script>
 </body>
 </html>
- 
