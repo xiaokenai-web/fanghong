@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>网页渲染与连通性测试</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background: #f0f2f5; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; color: #333; }
+        .test-card { background: #fff; width: 100%; max-width: 420px; border-radius: 12px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .header { text-align: center; margin-bottom: 24px; }
+        .header h1 { font-size: 20px; color: #1a1a1a; margin-bottom: 6px; }
+        .header p { font-size: 13px; color: #888; }
+        .result-box { background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 16px; font-size: 13px; line-height: 1.8; word-break: break-all; color: #495057; min-height: 120px; margin-bottom: 20px; }
+        .result-box span { color: #1a73e8; font-weight: 600; }
+        .btn { display: block; width: 100%; padding: 12px; background: #1a73e8; color: #fff; text-align: center; border: none; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+        .btn:active { background: #1557b0; }
+    </style>
+</head>
+<body>
+
+    <div class="test-card">
+        <div class="header">
+            <h1>网页渲染与连通性测试</h1>
+            <p>HTML5 / WebView 兼容性检测工具</p>
+        </div>
+        
+        <div class="result-box" id="output">
+            点击下方按钮，开始检测当前设备的渲染环境...
+        </div>
+        
+        <button class="btn" onclick="runTest()">开始检测</button>
+    </div>
+
+    <script>
+        function runTest() {
+            var out = document.getElementById('output');
+            var ua = navigator.userAgent;
+            var isWechat = /MicroMessenger/i.test(ua);
+            var isAndroid = /Android/i.test(ua);
+            var isIOS = /iPhone|iPad|iPod/i.test(ua);
+            var protocol = window.location.protocol;
+            var host = window.location.host;
+            var time = new Date().toLocaleString();
+
+            var html = "";
+            html += "检测时间：<span>" + time + "</span><br>";
+            html += "访问协议：<span>" + protocol + "//</span><br>";
+            html += "域名/主机：<span>" + host + "</span><br>";
+            html += "操作系统：<span>" + (isAndroid ? "Android" : (isIOS ? "iOS / iPadOS" : "PC/其他")) + "</span><br>";
+            html += "运行环境：<span>" + (isWechat ? "微信/QQ内置浏览器" : "外部浏览器") + "</span><br>";
+            html += "页面渲染：<span style='color:#28a745'>成功 (无拦截)</span><br>";
+            html += "设备 UA：<br><span style='font-weight:normal;font-size:12px;color:#666'>" + ua + "</span>";
+
+            out.innerHTML = html;
+        }
+    </script>
+
+</body>
+</html>
