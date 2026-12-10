@@ -3,46 +3,61 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>二维码生成器</title>
+    <title>链接生成与跳转</title>
     <style>
         * { box-sizing: border-box; }
         body { background: #f4f6f9; font-family: -apple-system, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
         .container { background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); width: 90%; max-width: 400px; text-align: center; }
         h2 { margin-top: 0; color: #333; }
         input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; outline: none; }
-        input:focus { border-color: #1a73e8; }
         button { width: 100%; padding: 12px; background: #1a73e8; color: #fff; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
-        button:hover { background: #1557b0; }
         #qrcode { margin-top: 20px; display: flex; justify-content: center; }
-        #qrcode img { border: 1px solid #eee; border-radius: 8px; }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <h2>生成防红二维码</h2>
+        <h2 id="pageTitle">生成防红二维码</h2>
         <input type="text" id="targetUrl" placeholder="请输入落地页链接 (如 https://...)">
-        <button onclick="generateQR()">生成二维码</button>
+        <button id="actionBtn" onclick="generateQR()">生成二维码</button>
         <div id="qrcode"></div>
     </div>
 
     <script>
-        // 你的 GitHub 跳板地址
-        var BASE_URL = "https://xiaoenai-web.github.io/fanghong/jump.html";
+        // 你的主页基础地址（这里不用带 jump.html 了）
+        var BASE_URL = "https://xiaoenai-web.github.io/fanghong/";
+
+        // 判断当前是“生成模式”还是“跳转模式”
+        var urlParams = new URLSearchParams(window.location.search);
+        var targetUrl = urlParams.get('url');
+
+        if (targetUrl) {
+            // === 跳转模式 ===
+            // 如果 URL 里带有 url 参数，说明是扫码进来的，开始跳转
+            document.getElementById('pageTitle').innerText = "正在安全跳转...";
+            document.getElementById('targetUrl').style.display = 'none';
+            document.getElementById('actionBtn').style.display = 'none';
+            
+            // 延迟 1 秒后跳转
+            setTimeout(function(){
+                window.location.replace(decodeURIComponent(targetUrl));
+            }, 1000);
+        } else {
+            // === 生成模式 ===
+            // 正常打开页面，显示生成器
+            document.getElementById('qrcode').innerHTML = "";
+        }
 
         function generateQR() {
             var urlInput = document.getElementById('targetUrl').value.trim();
-            
             if (!urlInput) { alert("请输入落地页链接！"); return; }
             if (!/^https?:\/\//i.test(urlInput)) { alert("链接必须以 http:// 或 https:// 开头"); return; }
             
-            // 清空之前的二维码
             document.getElementById('qrcode').innerHTML = "";
             
-            // 拼接最终的跳转链接
-            var finalLink = BASE_URL + "?url=" + encodeURIComponent(urlInput);
+            // 【注意这里】生成的链接后面加了 &v=当前时间，强制微信不走缓存！
+            var finalLink = BASE_URL + "?url=" + encodeURIComponent(urlInput) + "&v=" + new Date().getTime();
             
-            // 使用纯前端 API 生成二维码图片
             var qrImageUrl = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(finalLink);
             
             var img = document.createElement("img");
@@ -53,4 +68,3 @@
     </script>
 </body>
 </html>
- 
