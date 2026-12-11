@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>在线客服</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:#f5f6f8;color:#1d2129;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.xyc-page{height:100vh;height:100dvh;display:flex;flex-direction:column;background:#f5f6f8;padding-bottom:env(safe-area-inset-bottom,0)}
+.xyc-header{height:56px;flex:0 0 56px;display:grid;grid-template-columns:52px 1fr 52px;align-items:center;background:#fff;border-bottom:1px solid #eef0f3;position:sticky;top:0;z-index:20;padding:0 clamp(12px, 4.5vw, 92px)}
+.xyc-back{width:38px;height:38px;display:flex;align-items:center;justify-content:center;color:#1d2129;text-decoration:none;font-size:30px;font-weight:300;line-height:1;border-radius:9px}
+.xyc-back:hover{background:#f5f6f8;color:#1d2129;text-decoration:none}
+.xyc-heading{text-align:center;color:#1d2129;font-size:17px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
+.xyc-caret{display:inline-block;margin-left:5px;font-size:14px;font-weight:400;color:#4e5969;transform:translateY(-1px)}
+.xyc-head-space{width:38px}
+.xyc-main{flex:1;overflow-y:auto;overflow-x:hidden;padding:20px clamp(16px, 4.5vw, 92px) 10px;-webkit-overflow-scrolling:touch}
+.xyc-intro{max-width:none;margin:0}
+.xyc-row{display:flex;align-items:flex-start;gap:8px}
+.xyc-avatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:50%;background:#ffe14d;color:#6f4b00;font-size:13px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08);user-select:none}
+.xyc-bot-content{min-width:0}
+.xyc-bot-name{margin:0 0 4px 2px;color:#8d929b;font-size:11px;line-height:1.35;font-weight:500}
+.xyc-greeting{max-width:315px;min-width:0;background:#fff;border-radius:3px 13px 13px 13px;padding:13px 13px 8px;box-shadow:0 2px 9px rgba(30,45,70,.06);border:1px solid #f0f1f3}
+.xyc-greeting-title{color:#1d2129;font-size:15px;font-weight:550;line-height:1.5;padding:0 2px 8px}
+.xyc-faq-list{display:flex;flex-direction:column;border-top:1px solid #f2f3f5}
+.xyc-faq{display:flex;align-items:center;gap:7px;width:100%;min-height:43px;padding:7px 2px;border:0;border-bottom:1px solid #f2f3f5;background:transparent;font:inherit;color:#1d2129;text-align:left;cursor:pointer;line-height:1.45}
+.xyc-faq:last-child{border-bottom:0}
+.xyc-faq:hover{background:#fffbef}
+.xyc-faq-num{width:16px;height:16px;flex:0 0 16px;display:grid;place-items:center;border-radius:50%;background:#ffd21f;color:#6f4b00;font-size:10px;font-weight:700;line-height:1}
+.xyc-faq-text{flex:1;min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xyc-faq-arrow{flex:0 0 auto;color:#b9bfc8;font-size:17px;line-height:1;font-weight:300}
+.xyc-time{text-align:center;color:#b6bbc3;font-size:10px;line-height:1.6;margin:14px 0 4px}
+.xyc-messages{max-width:none;margin:0;display:flex;flex-direction:column;gap:12px;padding-bottom:4px}
+.xyc-message{display:flex;align-items:flex-start;gap:8px;max-width:100%}
+.xyc-message.is-customer{flex-direction:row-reverse}
+.xyc-message-content{min-width:0;max-width:calc(100% - 50px)}
+.xyc-message-content .xyc-bot-name{margin-bottom:4px}
+.xyc-message-content .xyc-bubble{max-width:100%}
+.xyc-bubble{max-width:min(76%,480px);background:#fff;border:1px solid #f0f1f3;border-radius:3px 12px 12px 12px;padding:9px 11px 7px;box-shadow:0 1px 4px rgba(30,45,70,.035)}
+.xyc-message.is-customer .xyc-bubble{background:#ffefaf;border-color:#ffe68a;border-radius:12px 3px 12px 12px}
+.xyc-chat-image{display:block;max-width:min(220px,62vw);max-height:260px;border-radius:8px;object-fit:cover;cursor:zoom-in;background:#f2f3f5}
+.xyc-bubble-text{font-size:13px;line-height:1.65;color:#1d2129;word-break:break-word;white-space:pre-wrap}
+.xyc-bubble-time{font-size:9px;line-height:1.4;color:#b0b5bd;text-align:right;margin-top:3px}
+.xyc-message.is-customer .xyc-bubble-time{color:#a88d55}
+.xyc-footer{flex:0 0 auto;background:#f5f6f8;position:sticky;bottom:0;z-index:20;padding:7px clamp(12px, 4.5vw, 92px) 10px}
+.xyc-quick{display:flex;gap:7px;overflow-x:auto;white-space:nowrap;padding:4px 2px 8px;scrollbar-width:none}
+.xyc-quick::-webkit-scrollbar{display:none}
+.xyc-quick-chip{flex:0 0 auto;height:29px;padding:0 12px;border:1px solid #ffd777;border-radius:999px;background:#fffdf4;color:#7a5d19;font:inherit;font-size:11px;line-height:1;cursor:pointer}
+.xyc-quick-chip:hover{background:#fff8dc;border-color:#f5c94a}
+.xyc-composer{display:flex;align-items:flex-end;gap:8px;background:#fff;border:1px solid #eceef1;border-radius:22px;padding:6px 6px 6px 13px;box-shadow:0 3px 12px rgba(30,45,70,.05);min-height:46px}
+.xyc-composer textarea{flex:1;min-width:0;min-height:32px;max-height:96px;border:0;outline:none;resize:none;background:transparent;color:#1d2129;font:inherit;font-size:13px;line-height:1.5;padding:6px 0 5px}
+.xyc-composer textarea::placeholder{color:#b6bbc3}
+.xyc-send{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border:0;border-radius:50%;background:#ffd21f;color:#6f4b00;font-size:16px;line-height:1;font-weight:700;cursor:pointer;padding:0}
+.xyc-send:hover{background:#ffc400}
+.xyc-send.is-busy{opacity:.45;cursor:not-allowed}
+.xyc-error{min-height:0;color:#d92d20;font-size:10px;line-height:1.5;text-align:center;padding:2px 4px}
+.xyc-error:empty{display:none}
+.xyc-send[hidden]{display:none!important}
+.xyc-plus{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border:0;border-radius:50%;background:#fff;color:#6b7280;cursor:pointer;padding:0}
+.xyc-plus:hover{background:#f5f6f8;color:#374151}
+.xyc-plus svg{display:block}
+.xyc-panel[hidden],.xyc-emoji-panel[hidden]{display:none}
+.xyc-panel{margin-top:8px;background:transparent;border:0;border-radius:0;padding:8px 0 2px;box-shadow:none}
+.xyc-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.xyc-tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:88px;border:1px solid #f1f2f4;border-radius:12px;background:#fff;color:#6b7280;font:inherit;font-size:12px;cursor:pointer;box-shadow:0 1px 2px rgba(30,45,70,.025)}
+.xyc-tool:hover,.xyc-tool:active{background:#fafafa;color:#374151}
+.xyc-tool-icon{display:grid;place-items:center;width:34px;height:34px;color:#6b7280}
+.xyc-tool-icon svg{display:block;width:28px;height:28px}
+.xyc-tool-label{font-size:12px;line-height:1.2;color:#6b7280}
+.xyc-emoji-panel{margin-top:10px;border-top:1px solid #f0f1f3;padding-top:9px}
+.xyc-emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-height:150px;overflow-y:auto}
+.xyc-emoji-grid button{border:0;border-radius:8px;background:transparent;font-size:22px;line-height:1;padding:6px 0;cursor:pointer}
+.xyc-emoji-grid button:hover{background:#fff5d9}
+@media(min-width:800px){
+    .xyc-main{padding-left:clamp(16px, 4.5vw, 92px);padding-right:clamp(16px, 4.5vw, 92px)}
+    .xyc-footer{padding-left:clamp(12px, 4.5vw, 92px);padding-right:clamp(12px, 4.5vw, 92px)}
+    .xyc-intro,.xyc-messages{max-width:none;margin:0}
+}
+@media(max-width:380px){
+    .xyc-main{padding-left:12px;padding-right:12px}
+    .xyc-avatar{width:36px;height:36px;flex-basis:36px;font-size:12px}
+    .xyc-greeting{padding:11px 11px 7px}
+    .xyc-greeting-title{font-size:14px}
+    .xyc-faq-text{font-size:11.5px}
+    .xyc-bubble{max-width:78%}
+    .xyc-footer{padding-left:8px;padding-right:8px}
+}
+
+/* ================= 加载页（沿用之前的：转圈 + 文字，无 logo） ================= */
+#loading-screen{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .35s}
+#loading-screen.hide{opacity:0;visibility:hidden}
+.spinner{width:42px;height:42px;border:4px solid #e5e9f0;border-top-color:#2563eb;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loading-screen p{color:#6b7280;font-size:14px;margin:0}
+</style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div class="spinner"></div>
+  <p>正在为您接入客服…</p>
+</div>
+
+<div class="xyc-page" id="xycPage">
+    <header class="xyc-header">
+        <a class="xyc-back" href="javascript:history.back()" aria-label="返回">‹</a>
+        <div class="xyc-heading">在线客服 <span class="xyc-caret">⌄</span></div>
+        <span class="xyc-head-space"></span>
+    </header>
+    <main class="xyc-main" id="xycScroll">
+        <section class="xyc-intro" id="xycIntro">
+            <div class="xyc-row">
+                <div class="xyc-avatar">客服</div>
+                <div class="xyc-bot-content">
+                    <div class="xyc-bot-name">客服小蜜</div>
+                    <div class="xyc-greeting">
+                        <div class="xyc-greeting-title">请问你是否想咨询</div>
+                        <div class="xyc-faq-list">
+                            <button type="button" class="xyc-faq" data-question="运费是买家出还是卖家出？"><span class="xyc-faq-num">1</span><span class="xyc-faq-text">运费是买家出还是卖家出？</span><span class="xyc-faq-arrow">›</span></button>
+                            <button type="button" class="xyc-faq" data-question="买家一直不确认收货怎么办？"><span class="xyc-faq-num">2</span><span class="xyc-faq-text">买家一直不确认收货怎么办？</span><span class="xyc-faq-arrow">›</span></button>
+                            <button type="button" class="xyc-faq" data-question="我申请的退款被卖家拒绝了怎么办？"><span class="xyc-faq-num">3</span><span class="xyc-faq-text">我申请的退款被卖家拒绝了怎么办？</span><span class="xyc-faq-arrow">›</span></button>
+                            <button type="button" class="xyc-faq" data-question="收到的货和描述不一致怎么办？"><span class="xyc-faq-num">4</span><span class="xyc-faq-text">收到的货和描述不一致怎么办？</span><span class="xyc-faq-arrow">›</span></button>
+                            <button type="button" class="xyc-faq" data-question="账号被限制使用/处罚了怎么办？"><span class="xyc-faq-num">5</span><span class="xyc-faq-text">账号被限制使用/处罚了怎么办？</span><span class="xyc-faq-arrow">›</span></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="xyc-time" id="xycTime"></div>
+        </section>
+        <div class="xyc-messages" id="xycMessages"></div>
+    </main>
+    <footer class="xyc-footer">
+        <div class="xyc-quick">
+            <button type="button" class="xyc-quick-chip" data-question="咨询交易问题">咨询交易问题</button>
+            <button type="button" class="xyc-quick-chip" data-question="被处罚了如何申诉">被处罚了如何申诉</button>
+            <button type="button" class="xyc-quick-chip" data-question="举报发起">举报发起</button>
+        </div>
+        <form class="xyc-composer" id="xycComposer">
+            <textarea id="xycInput" rows="1" maxlength="1000" placeholder="在这儿输入您的问题试试~"></textarea>
+            <button type="submit" class="xyc-send" id="xycSend" aria-label="发送" hidden>发送</button>
+            <button type="button" class="xyc-plus" id="xycPlus" aria-label="更多功能" aria-expanded="false">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v9M7.5 12h9" stroke-linecap="round"/></svg>
+            </button>
+        </form>
+        <div class="xyc-panel" id="xycPanel" hidden>
+            <div class="xyc-tools">
+                <button type="button" class="xyc-tool" id="xycAlbumBtn">
+                    <span class="xyc-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="10" r="1.5"/><path d="M3 17l5-5 4 4 5-6 4 5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="xyc-tool-label">相册</span>
+                </button>
+                <button type="button" class="xyc-tool" id="xycCameraBtn">
+                    <span class="xyc-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 9h2l2-3h8l2 3h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.3"/></svg></span><span class="xyc-tool-label">拍照</span>
+                </button>
+                <button type="button" class="xyc-tool" id="xycEmojiBtn">
+                    <span class="xyc-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"/><path d="M9 15c.8 1.3 2.3 2 3 2s2.2-.7 3-2" stroke-linecap="round"/></svg></span><span class="xyc-tool-label">表情</span>
+                </button>
+            </div>
+            <div class="xyc-emoji-panel" id="xycEmojiPanel" hidden>
+                <div class="xyc-emoji-grid" id="xycEmojiGrid"></div>
+            </div>
+        </div>
+        <input type="file" id="xycAlbumInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+        <input type="file" id="xycCameraInput" accept="image/*" capture="environment" hidden>
+        <div class="xyc-error" id="xycError"></div>
+    </footer>
+</div>
+<script>
+// ========= 后端地址（已按你的部署填好） =========
+var API_BASE = "https://libai.ugiudiba.xyz/chat-mini/server/api.php";
+// ==============================================
+
+(function(){
+    var SID_KEY='chat_sid';
+    var sid=localStorage.getItem(SID_KEY)||'';
+    var lastCount=-1;
+    var sending=false;
+
+    var loadingScreen=document.getElementById('loading-screen');
+    var scroll=document.getElementById('xycScroll');
+    var list=document.getElementById('xycMessages');
+    var form=document.getElementById('xycComposer');
+    var input=document.getElementById('xycInput');
+    var sendBtn=document.getElementById('xycSend');
+    var errorBox=document.getElementById('xycError');
+    var timeEl=document.getElementById('xycTime');
+
+    function setError(t){if(errorBox)errorBox.textContent=t||''}
+    function fmt(t){if(!t)return '';var s=String(t);return s.length>=11?s.substr(6,5):s}
+    function botAvatar(){var d=document.createElement('div');d.className='xyc-avatar';d.textContent='客服';return d}
+    function botName(){var d=document.createElement('div');d.className='xyc-bot-name';d.textContent='客服小蜜';return d}
+
+    /* ---------- 会话 ---------- */
+    function ensureSession(){
+        if(sid)return Promise.resolve(sid);
+        return fetch(API_BASE+'?action=session_new')
+            .then(function(r){return r.json()})
+            .then(function(r){
+                if(!r.session_id)throw new Error('创建会话失败');
+                sid=r.session_id;localStorage.setItem(SID_KEY,sid);return sid;
+            });
+    }
+
+    /* ---------- 渲染 ---------- */
+    function render(msgs){
+        if(!list)return;
+        if((msgs||[]).length===lastCount){return}
+        lastCount=(msgs||[]).length;
+        list.textContent='';
+        (msgs||[]).forEach(function(m){
+            var me=m.from==='visitor';
+            var row=document.createElement('div');
+            row.className='xyc-message '+(me?'is-customer':'is-service');
+            row.setAttribute('data-message-id',String(m.id||''));
+            var bubble=document.createElement('div');bubble.className='xyc-bubble';
+            if(m.type==='image'){
+                var a=document.createElement('a');a.href=m.text;a.target='_blank';a.rel='noopener';
+                var im=document.createElement('img');im.className='xyc-chat-image';im.src=m.text;im.alt='图片';im.loading='lazy';
+                a.appendChild(im);bubble.appendChild(a);
+            }else{
+                var text=document.createElement('div');text.className='xyc-bubble-text';text.textContent=String(m.text||'');
+                bubble.appendChild(text);
+            }
+            var tm=document.createElement('div');tm.className='xyc-bubble-time';tm.textContent=fmt(m.time||'');
+            bubble.appendChild(tm);
+            if(me){
+                row.appendChild(bubble);
+            }else{
+                row.appendChild(botAvatar());
+                var c=document.createElement('div');c.className='xyc-message-content';
+                c.appendChild(botName());c.appendChild(bubble);row.appendChild(c);
+            }
+            list.appendChild(row);
+        });
+        if(scroll)scroll.scrollTop=scroll.scrollHeight;
+    }
+
+    /* ---------- 轮询 ---------- */
+    function poll(){
+        if(!sid)return Promise.resolve();
+        return fetch(API_BASE+'?action=list&session='+encodeURIComponent(sid))
+            .then(function(r){
+                if(r.status===404){
+                    localStorage.removeItem(SID_KEY);sid='';lastCount=-1;
+                    return ensureSession().then(poll);
+                }
+                return r.json();
+            })
+            .then(function(r){if(r&&r.messages)render(r.messages)})
+            .catch(function(){});
+    }
+
+    /* ---------- 发送 ---------- */
+    function send(text){
+        text=String(text||'').trim();
+        if(!text||sending)return;
+        if(text.length>1000){setError('消息最多1000个字符。');return}
+        sending=true;sendBtn.disabled=true;sendBtn.classList.add('is-busy');setError('');
+        ensureSession().then(function(id){
+            return fetch(API_BASE+'?action=send',{
+                method:'POST',headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({session:id,from:'visitor',type:'text',text:text})
+            });
+        }).then(function(r){return r.json()}).then(function(j){
+            if(j&&j.ok){
+                input.value='';input.style.height='auto';sendBtn.hidden=true;
+                lastCount=-1;return poll();
+            }
+            setError((j&&j.error)||'发送失败，请稍后重试。');
+        }).catch(function(){setError('网络异常，请稍后重试。')})
+          .then(function(){sending=false;sendBtn.disabled=false;sendBtn.classList.remove('is-busy');input.focus()});
+    }
+
+    /* ---------- 图片 ---------- */
+    function uploadImage(fileInput){
+        if(!fileInput)return;
+        var f=fileInput.files&&fileInput.files[0];
+        if(!f)return;
+        if(f.size>5*1024*1024){setError('图片不能超过 5MB');fileInput.value='';return}
+        sending=true;setError('图片发送中…');
+        ensureSession().then(function(id){
+            var fd=new FormData();
+            fd.append('session',id);fd.append('from','visitor');fd.append('file',f);
+            fileInput.value='';
+            return fetch(API_BASE+'?action=upload',{method:'POST',body:fd});
+        }).then(function(r){return r.json()}).then(function(j){
+            if(!j.ok)throw new Error(j.error||'图片上传失败');
+            return fetch(API_BASE+'?action=send',{
+                method:'POST',headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({session:sid,from:'visitor',type:'image',text:j.url})
+            });
+        }).then(function(r){return r.json()}).then(function(j){
+            if(!j.ok)throw new Error(j.error||'图片发送失败');
+            setError('');lastCount=-1;return poll();
+        }).catch(function(e){setError(e.message||'图片发送失败，请重试')})
+          .then(function(){sending=false});
+    }
+
+    /* ---------- 面板 / 表情 ---------- */
+    var panel=document.getElementById('xycPanel');
+    var plusBtn=document.getElementById('xycPlus');
+    var emojiPanel=document.getElementById('xycEmojiPanel');
+    var emojiGrid=document.getElementById('xycEmojiGrid');
+    var albumInput=document.getElementById('xycAlbumInput');
+    var cameraInput=document.getElementById('xycCameraInput');
+
+    function closePanel(){if(panel){panel.hidden=true;plusBtn.setAttribute('aria-expanded','false')}if(emojiPanel)emojiPanel.hidden=true}
+    function togglePanel(){if(!panel)return;var willOpen=panel.hidden;panel.hidden=!willOpen;plusBtn.setAttribute('aria-expanded',willOpen?'true':'false');if(!willOpen&&emojiPanel)emojiPanel.hidden=true}
+
+    var emojis=['😀','😁','😂','🤣','😊','😍','🥰','😘','😎','🤔','😅','😭','😡','👍','👌','🙏','💪','🎉','❤️','🔥','🌹','💯','🤝','👋','😴','🤗','😇','🙌','✨','💐','🍀','☕'];
+    function buildEmoji(){if(!emojiGrid||emojiGrid.children.length)return;emojis.forEach(function(e){var b=document.createElement('button');b.type='button';b.textContent=e;b.setAttribute('aria-label',e);b.addEventListener('click',function(){insertEmoji(e)});emojiGrid.appendChild(b)})}
+    function insertEmoji(e){var start=input.selectionStart||input.value.length,end=input.selectionEnd||start;input.value=input.value.slice(0,start)+e+input.value.slice(end);input.selectionStart=input.selectionEnd=start+e.length;input.dispatchEvent(new Event('input'));input.focus()}
+
+    if(albumInput)albumInput.addEventListener('change',function(){uploadImage(albumInput)});
+    if(cameraInput)cameraInput.addEventListener('change',function(){uploadImage(cameraInput)});
+    if(plusBtn)plusBtn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();togglePanel()});
+    if(document.getElementById('xycAlbumBtn'))document.getElementById('xycAlbumBtn').addEventListener('click',function(){if(albumInput)albumInput.click();closePanel()});
+    if(document.getElementById('xycCameraBtn'))document.getElementById('xycCameraBtn').addEventListener('click',function(){if(cameraInput)cameraInput.click();closePanel()});
+    if(document.getElementById('xycEmojiBtn'))document.getElementById('xycEmojiBtn').addEventListener('click',function(){buildEmoji();if(emojiPanel){emojiPanel.hidden=!emojiPanel.hidden}});
+    document.addEventListener('click',function(e){if(panel&&!panel.hidden&&!e.target.closest('#xycPanel')&&!e.target.closest('#xycPlus'))closePanel()});
+
+    /* ---------- 快捷问题 ---------- */
+    document.querySelectorAll('[data-question]').forEach(function(b){
+        b.addEventListener('click',function(){send(b.getAttribute('data-question')||'')});
+    });
+
+    form.addEventListener('submit',function(e){e.preventDefault();send(input.value)});
+    input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send(input.value)}});
+    input.addEventListener('input',function(){
+        input.style.height='auto';input.style.height=Math.min(input.scrollHeight,96)+'px';
+        sendBtn.hidden=input.value.trim().length===0;
+    });
+
+    if(timeEl){var d=new Date();timeEl.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+
+    /* ---------- 启动：加载页 → 聊天 ---------- */
+    var MIN_LOAD=1100, startAt=Date.now();
+    function showApp(){
+        var wait=Math.max(0,MIN_LOAD-(Date.now()-startAt));
+        setTimeout(function(){
+            loadingScreen.classList.add('hide');
+            if(scroll)scroll.scrollTop=scroll.scrollHeight;
+        },wait);
+    }
+    ensureSession().then(function(){return poll()}).then(showApp).catch(function(){showApp();setError('连接失败，请刷新重试')});
+    setInterval(poll,2500);
+})();
+</script>
+</body>
+</html>
